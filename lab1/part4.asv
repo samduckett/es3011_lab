@@ -1,0 +1,26 @@
+% This script is adabted from demo of ES3011 Lab 2 on 28th Oct 2026
+% Group 11
+% 3rd Nov 2026
+
+clear all; clc;
+
+%% set system properties
+J = 3e-6; 
+b = 3.5e-6; 
+K = 0.025; 
+R = 5; 
+L = 3e-6; 
+V = 100;
+
+A = [0    1     0;
+     0  -b/J   K/J;
+     0  -K/L  -R/L];
+B = [0; 0; 1/L];
+C = [1 0 0];
+D = 0;
+sys = ss(A,B,C,D);
+
+t = 0:0.05:10;
+u = V*ones(size(t));
+lsim(sys,u,t)
+title('Motor Position Step Response'); ylabel('\theta (rad)')
