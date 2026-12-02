@@ -5,12 +5,9 @@
 clear all; clc;
 
 %% set system properties
-J = 3 * 10 ^ (-6); % kg.m^2
-b = 3.5 * 10 ^ (-6); %N.s/m
-K = 0.025; % V/rad/sec
-R = 5; % ohms
-L = 3 * 10 ^ (-6); %H
-V = 100; %V
+c = 4;
+m = 1
+k = 9
 
 %% create a time array
 T=10; % simulation time [s]

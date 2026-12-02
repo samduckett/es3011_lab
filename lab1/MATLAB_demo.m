@@ -6,26 +6,22 @@
 clear all; clc;
 
 %% set system properties
-m=5; % mass [Kg]
-k=1.0; % spring constant [N/m]
-b=0.5; % damping constant [N*s/m]
-F= 2; % input force [N]
+% m=5; % mass [Kg]
+% k=1.0; % spring constant [N/m]
+% b=0.5; % damping constant [N*s/m]
+% F= 2; % input force [N]
 
 %% create a time array
-T=20; % simulation time [s]
+T=10; % simulation time [s]
 dt=0.05; % time step [s]
 t = 0:dt:T; % time array [t]
 
-%% create state space equations
-A=[0        1;
-   -k/m     -b/m];
-B=[0; 1/m];
-C=[1 0];
-D=0;
-sys=ss(A,B,C,D);
+y = 2*exp(-t) - exp(-3*t);
 
-%% set input array
-u=F*ones(size(t));
+%% Plot COmpairison
+figure;
+plot(t_1, y_1);
 
-%% run simulation
-lsim(sys,u,t)
+xlabel('t (s)'); 
+ylabel('y(t)');
+title('Comparison');

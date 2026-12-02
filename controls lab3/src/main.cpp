@@ -19,7 +19,7 @@ void setup() {
     Wire.begin(); // Init master i2c device
     motor.begin(); // Init smartmotor
     
-    motor.tune_pos_pid(1.0f,0.0f,0.0f); //  Tune position controller
+    motor.tune_pos_pid(1000.0f,0.0f,0.0f); //  Tune position controller
     
     motor.write_angle(angles[angle_idx]); //  Reset position
     
