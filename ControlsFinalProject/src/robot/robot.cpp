@@ -70,7 +70,6 @@ void Robot::BuildFSM(void)
 void Robot::RobotLoop(void)
 {
 #if defined(__AUTO_START__) || defined(__TUNE_TURN__) || defined(__TUNE_DRIVE__)
-    // start the run once, AUTO_START_MS after boot
     if (!autoStarted && millis() >= AUTO_START_MS)
     {
         autoStarted = true;

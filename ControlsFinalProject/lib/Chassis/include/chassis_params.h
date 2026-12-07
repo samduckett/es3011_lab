@@ -29,17 +29,20 @@ const float MAX_ACCEL = 2.0;
 const float SETTLE_TIME_S = 0.5;
 
 // --- Motor PID gains --------------------------------------------------------
-const float POS_KP = 4.0;
-const float POS_KI = 0.4;
-const float POS_KD = 0.0;
+// const float POS_KP = 1.0;
+// const float POS_KI = 0.01;
+// const float POS_KD = 0.05;
+const float POS_KP = 5.0;
+const float POS_KI = 10.0;
+const float POS_KD = 0.01;
 
-const float VEL_KP = 5.0;
-const float VEL_KI = 16.0;
-const float VEL_KD = 0.0;
+const float VEL_KP = 2.0;
+const float VEL_KI = 10.0;
+const float VEL_KD = 0.05;
 
 const float VEL_MIN_RPM = 8.0;
 
 // --- Tune Parms -------------------------------------------------------------
 
 const float turn_rotations = 10.0;
-const float drive_dist = 50.0;
+const float drive_dist = 22.0;

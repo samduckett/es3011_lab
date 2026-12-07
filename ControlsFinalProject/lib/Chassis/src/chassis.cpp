@@ -22,6 +22,9 @@ void Chassis::InititalizeChassis(void)
     rightMotor.tune_pos_pid(POS_KP, POS_KI, POS_KD);
     leftMotor.tune_vel_pid(VEL_KP, VEL_KI, VEL_KD);
     rightMotor.tune_vel_pid(VEL_KP, VEL_KI, VEL_KD);
+
+    rightMotor.home();
+    leftMotor.home();
 }
 
 void Chassis::StartDrive(float distCm)
@@ -115,6 +118,8 @@ void Chassis::LogWheels(float lPos, float rPos, float lVel, float rVel)
     float dt = 2 * CONTROL_LOOP_PERIOD_MS / 1000.0f; // time between prints
     tp::plot(F("left_enc_deg"), l, 1);
     tp::plot(F("right_enc_deg"), r, 1);
+    tp::plot(F("left_enc_cm"), l / (2.0 * LEFT_WHEEL_RADIUS_CM * PI), 1);
+    tp::plot(F("right_enc_cm"), r / (2.0 * RIGHT_WHEEL_RADIUS_CM * PI), 1);
     tp::plot(F("left_rpm"), (l - prevL) / dt / 6.0f, 1);
     tp::plot(F("right_rpm"), (r - prevR) / dt / 6.0f, 1);
 }

@@ -13,10 +13,10 @@ SimpleSmartMotor motor(Wire, LEFT_MOTOR_ADDR);   // left motor
 SimpleSmartMotor motor1(Wire, RIGHT_MOTOR_ADDR); // right motor
 
 const uint8_t angle_num = 2;
-float angles[angle_num] = {0.0f, 360.0f * 5}; // Set target angle
+float angles[angle_num] = {0.0f, 360.0f * 1}; // Set target angle
 uint8_t angle_idx = 0;                        // Index of the current target angle
-uint32_t print_time_sec = 20;                 // Print time in seconds
-uint8_t delay_time_sec = 10;                  // Print time in seconds
+uint32_t print_time_sec = 4;                  // Print time in seconds
+uint8_t delay_time_sec = 1;                   // Print time in seconds
 
 void setup()
 {
@@ -47,10 +47,10 @@ void loop()
     uint32_t start_time = millis();
     while (millis() - start_time <= print_time_sec * MS_PER_SEC)
     {
-        tp::plot(F("target_deg"), angles[angle_idx], 1);                      // target angle
-        tp::plot(F("left_deg"), LEFT_MOTOR_SIGN * motor.read_feedback(), 1);   // left angle
+        tp::plot(F("target_deg"), angles[angle_idx], 1);                        // target angle
+        tp::plot(F("left_deg"), LEFT_MOTOR_SIGN * motor.read_feedback(), 1);    // left angle
         tp::plot(F("right_deg"), RIGHT_MOTOR_SIGN * motor1.read_feedback(), 1); // right angle
-        delay(20);                                                 // Wait 20 ms before next print
+        delay(20);                                                              // Wait 20 ms before next print
     }
 
     delay(delay_time_sec * MS_PER_SEC);
