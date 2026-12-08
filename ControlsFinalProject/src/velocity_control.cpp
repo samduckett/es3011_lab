@@ -14,10 +14,10 @@ SimpleSmartMotor motor1(Wire, RIGHT_MOTOR_ADDR); // right motor
 
 // write_rpm(0) calls home() in the library, so the "stopped" setpoint is a tiny value
 const uint8_t rpm_num = 2;
-float rpms[rpm_num] = {10.0, 80.0}; // Set target rpm
-uint8_t rpm_idx = 0;                // Index of the current target rpm
-uint32_t print_time_sec = 4;        // Print time in seconds
-uint8_t delay_time_sec = 1;         // Print time in seconds
+float rpms[rpm_num] = {0.0, 60.0}; // Set target rpm
+uint8_t rpm_idx = 0;               // Index of the current target rpm
+uint32_t print_time_sec = 1;       // Print time in seconds
+uint8_t delay_time_sec = .5;       // Print time in seconds
 
 void setup()
 {
@@ -49,10 +49,12 @@ void loop()
     while (millis() - start_time <= print_time_sec * MS_PER_SEC)
     {
         delay(20); // Wait 20 ms before next print
-
+        static float dist_x = 0;
+        dist_x += motor.read_feedback() / 60 * 20 / 1000.0;
         tp::plot(F("target_rpm"), rpms[rpm_idx], 1);                            // target rpm
         tp::plot(F("left_rpm"), LEFT_MOTOR_SIGN * motor.read_feedback(), 1);    // left rpm
         tp::plot(F("right_rpm"), RIGHT_MOTOR_SIGN * motor1.read_feedback(), 1); // right rpm
+        tp::plot(F("ROTATIONS"), dist_x, 1);
     }
 
     delay(delay_time_sec * MS_PER_SEC);

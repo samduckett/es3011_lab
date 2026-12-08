@@ -47,7 +47,6 @@ protected:
     static float LeftCmPerDeg(void) { return 2.0f * PI * LEFT_WHEEL_RADIUS_CM / 360.0f; }
     static float RightCmPerDeg(void) { return 2.0f * PI * RIGHT_WHEEL_RADIUS_CM / 360.0f; }
 
-    void Startsection(float fwd, float ang, float mag);
     void Runsection(uint32_t now);
 
     void LogWheels(float lPos, float rPos, float lVel, float rVel);

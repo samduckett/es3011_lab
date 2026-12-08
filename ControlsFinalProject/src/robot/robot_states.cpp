@@ -40,6 +40,9 @@ void Robot::DriveState::exit() {}
 // -------------------------- Turn State --------------------------
 void Robot::TurnState::enter()
 {
+    // robot.chassis.
+    // const float MAX_VEL = 5.0;   // for pose turn
+    // const float MAX_ACCEL = 4.0; // for pose turn
     tp::log(F("Turning deg"), turnDeg);
     robot.chassis.StartTurn(turnDeg);
 }

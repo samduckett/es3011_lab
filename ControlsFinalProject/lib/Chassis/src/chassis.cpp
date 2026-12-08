@@ -1,8 +1,6 @@
 #include "chassis.h"
 #include "teleplot.h"
 
-static float safeRpm(float rpm) { return fabsf(rpm) < 0.05f ? 0.05f : rpm; }
-
 static float withMinRpm(float rpm)
 {
     if (fabsf(rpm) < 0.05f)
@@ -29,25 +27,29 @@ void Chassis::InititalizeChassis(void)
 
 void Chassis::StartDrive(float distCm)
 {
-    Startsection(distCm < 0 ? -1 : 1, 0, fabsf(distCm));
-}
+    sectionFwd = (distCm < 0 ? -1 : 1);
+    sectionAng = 0;
 
-void Chassis::StartTurn(float deg)
-{
-    float arc = fabsf(deg) * PI / 180.0f * TRACK_WIDTH_CM / 2.0f; // per wheel
-    Startsection(0, deg < 0 ? -1 : 1, arc);
-}
-
-void Chassis::Startsection(float fwd, float ang, float mag)
-{
-    sectionFwd = fwd;
-    sectionAng = ang;
     if (DRIVE_MODE == DriveMode::POSITION)
     {
         leftStartDeg = LEFT_MOTOR_SIGN * leftMotor.read_feedback();
         rightStartDeg = RIGHT_MOTOR_SIGN * rightMotor.read_feedback();
     }
-    profile.plan(mag, MAX_VEL, MAX_ACCEL);
+    profile.plan(fabsf(distCm), MAX_VEL, MAX_ACCEL);
+    sectionStartMs = millis();
+    moving = true;
+}
+
+void Chassis::StartTurn(float deg)
+{
+    sectionFwd = 0;
+    sectionAng = deg < 0 ? -1 : 1;
+    if (DRIVE_MODE == DriveMode::POSITION)
+    {
+        leftStartDeg = LEFT_MOTOR_SIGN * leftMotor.read_feedback();
+        rightStartDeg = RIGHT_MOTOR_SIGN * rightMotor.read_feedback();
+    }
+    profile.plan(fabsf(deg) * PI / 180.0f * TRACK_WIDTH_CM / 2.0f, MAX_VEL_TURN, MAX_ACCEL_TURN);
     sectionStartMs = millis();
     moving = true;
 }
@@ -73,11 +75,11 @@ void Chassis::Runsection(uint32_t now)
     {
         float leftCmsToRpm = 60.0f / (2.0f * PI * LEFT_WHEEL_RADIUS_CM);
         float rightCmsToRpm = 60.0f / (2.0f * PI * RIGHT_WHEEL_RADIUS_CM);
-        leftMotor.write_rpm(safeRpm(LEFT_MOTOR_SIGN * withMinRpm(lVel * leftCmsToRpm)));
-        rightMotor.write_rpm(safeRpm(RIGHT_MOTOR_SIGN * withMinRpm(rVel * rightCmsToRpm)));
+        leftMotor.write_rpm(LEFT_MOTOR_SIGN * withMinRpm(lVel * leftCmsToRpm));
+        rightMotor.write_rpm(RIGHT_MOTOR_SIGN * withMinRpm(rVel * rightCmsToRpm));
     }
 
-    if (++tickCount >= 2)
+    if (++tickCount >= loop_cnt_to_print)
     {
         tickCount = 0;
         LogWheels(lPos, rPos, lVel, rVel);
@@ -97,10 +99,16 @@ void Chassis::LogWheels(float lPos, float rPos, float lVel, float rVel)
     float l = LEFT_MOTOR_SIGN * leftMotor.read_feedback();
     float r = RIGHT_MOTOR_SIGN * rightMotor.read_feedback();
 
+    float dt = loop_cnt_to_print * CONTROL_LOOP_PERIOD_MS / 1000.0f;
+
     if (DRIVE_MODE == DriveMode::VELOCITY)
     {
+        static float dist_x = 0.0;
+        dist_x += l / 60 * dt * LEFT_WHEEL_RADIUS_CM * PI * 2;
         // feedback is already rpm
         tp::plot(F("left_rpm"), l, 1);
+        tp::plot(F("left_cms"), l / (60.0f / (2.0f * PI * LEFT_WHEEL_RADIUS_CM)), 1);
+        tp::plot(F("left_rpm_dist_cm"), dist_x, 1);
         tp::plot(F("right_rpm"), r, 1);
         return;
     }
@@ -115,11 +123,11 @@ void Chassis::LogWheels(float lPos, float rPos, float lVel, float rVel)
         prevR = r;
         encInit = true;
     }
-    float dt = 2 * CONTROL_LOOP_PERIOD_MS / 1000.0f; // time between prints
+
     tp::plot(F("left_enc_deg"), l, 1);
     tp::plot(F("right_enc_deg"), r, 1);
-    tp::plot(F("left_enc_cm"), l / (2.0 * LEFT_WHEEL_RADIUS_CM * PI), 1);
-    tp::plot(F("right_enc_cm"), r / (2.0 * RIGHT_WHEEL_RADIUS_CM * PI), 1);
+    tp::plot(F("left_enc_cm"), l / 360 * (2.0 * LEFT_WHEEL_RADIUS_CM * PI), 1);
+    tp::plot(F("right_enc_cm"), r / 360.0 * (2.0 * RIGHT_WHEEL_RADIUS_CM * PI), 1);
     tp::plot(F("left_rpm"), (l - prevL) / dt / 6.0f, 1);
     tp::plot(F("right_rpm"), (r - prevR) / dt / 6.0f, 1);
 }
@@ -142,8 +150,8 @@ void Chassis::FullStop(void)
     moving = false;
     if (DRIVE_MODE == DriveMode::VELOCITY)
     {
-        leftMotor.write_rpm(safeRpm(0));
-        rightMotor.write_rpm(safeRpm(0));
+        leftMotor.write_rpm(0);
+        rightMotor.write_rpm(0);
     }
     else
     {

@@ -102,9 +102,9 @@ protected:
     IdleState sIdle{*this};
     DoneState sDone{*this};
 
-    DriveState sDriveOut{*this, 50.0, EVT_DRIVE_DONE};
+    DriveState sDriveOut{*this, 100.0, EVT_DRIVE_DONE};
     TurnState sTurn180{*this, 180.0, EVT_TURN_DONE};
-    DriveState sDriveBack{*this, 50.0, EVT_DRIVE_DONE};
+    DriveState sDriveBack{*this, 100.0, EVT_DRIVE_DONE};
 
 #ifdef __TUNE_TURN__
     TurnState sTuneTurn{*this, 360.0 * turn_rotations, EVT_TURN_DONE};
